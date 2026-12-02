@@ -41,10 +41,10 @@ variable {R : Type*}
 An arithmetic function `IsAdditive` if it satisfies the property that for any two coprime natural numbers `m` and `n`, the function evaluated at their product equals the sum of the function evaluated at each number individually.
 -/
 @[blueprint
-  "IsAdditive"
-  (title := "IsAdditive")
+  "IsAdditive'"
+  (title := "IsAdditive'")
   (statement := /-- Additive arithmetic function: satisfies $f(mn) = f(m) + f(n)$ for coprime $m$, $n$. -/)]
-def IsAdditive [AddZeroClass R] (f : ArithmeticFunction R) : Prop :=
+def IsAdditive' [AddZeroClass R] (f : ArithmeticFunction R) : Prop :=
   ∀ {m n : ℕ}, m ≠ 0 → n ≠ 0 → Coprime m n → f (m * n) = f m + f n
 
 @[blueprint
@@ -59,7 +59,7 @@ def IsCompletelyAdditive [AddZeroClass R] (f : ArithmeticFunction R) : Prop :=
   (title := "IsCompletelyAdditive.isAdditive")
   (statement := /-- A completely additive function is additive. -/)]
 lemma IsCompletelyAdditive.isAdditive [AddZeroClass R] {f : ArithmeticFunction R}
-    (hf : IsCompletelyAdditive f) : IsAdditive f :=
+    (hf : IsCompletelyAdditive f) : IsAdditive' f :=
   fun hm hn _ ↦ hf hm hn
 
 -- **Think about more API for additive/completely additive functions, e.g. `f (p^k) = k * f p` for prime p, etc.**
@@ -150,7 +150,7 @@ theorem sum_moebius_pmul_eq_prod_one_sub {R : Type*} [CommRing R]
 
 /-- The Dirichlet convolution of $\zeta$ with itself is $\tau$ (the divisor count function). -/
 @[blueprint
-  "zeta_mul_zeta"
+  "zeta_mul_zeta'"
   (title := "zeta mul zeta")
   (statement := /-- The Dirichlet convolution of $\zeta$ with itself is $\tau$ (the divisor count function). -/)
   (proof := /--
@@ -158,7 +158,7 @@ theorem sum_moebius_pmul_eq_prod_one_sub {R : Type*} [CommRing R]
   $(\zeta * \zeta)(n)$ counts the number of ways to write $n$ as a product of two positive integers,
   which is exactly the number of divisors of $n$, i.e., $\tau(n)$.
   -/)]
-theorem zeta_mul_zeta : (ζ : ArithmeticFunction ℕ) * ζ = τ := by
+theorem zeta_mul_zeta' : (ζ : ArithmeticFunction ℕ) * ζ = τ := by
   nth_rw 2 [← pow_zero_eq_zeta]
   exact zeta_mul_pow_eq_sigma
 
@@ -179,7 +179,7 @@ theorem LSeries_tau_eq_riemannZeta_sq {s : ℂ} (hs : 1 < s.re) :
     congr 1; ext n; simp only [← natCoe_mul, natCoe_apply]
   have h2 : LSeries (↗((ζ : ArithmeticFunction ℂ) * ζ)) s = LSeries (↗ζ) s * LSeries (↗ζ) s :=
     LSeries_mul' (LSeriesSummable_zeta_iff.mpr hs) (LSeriesSummable_zeta_iff.mpr hs)
-  rw [← zeta_mul_zeta, h1, h2, LSeries_zeta_eq_riemannZeta hs, pow_two]
+  rw [← zeta_mul_zeta', h1, h2, LSeries_zeta_eq_riemannZeta hs, pow_two]
 
 /-- `d k` is the k-fold divisor function: the number of ways to write n as an ordered
     product of k natural numbers. Equivalently, the Dirichlet convolution of ζ with
@@ -220,7 +220,7 @@ theorem d_one : d 1 = zeta := pow_one zeta
   (proof := /--
   By definition, $d_k$ is the $k$-fold Dirichlet convolution of $\zeta$. When $k = 2$, this means we are taking the convolution of $\zeta$ with itself twice, which gives us $\zeta * \zeta$. From the earlier theorem, we know that $\zeta * \zeta = \tau$, where $\tau$ is the divisor count function. Therefore, $d_2 = \zeta^2 = \tau$.
   -/)]
-theorem d_two : d 2 = τ := by simp [d, sq, zeta_mul_zeta]
+theorem d_two : d 2 = τ := by simp [d, sq, zeta_mul_zeta']
 
 /-- Recurrence: `d_(k+1) = d_k * ζ`. -/
 @[blueprint
@@ -966,9 +966,9 @@ lemma LSeries.term_isMultiplicative_if_fun_isMultiplicative {f : ℕ → ℂ} (h
   -/)]
 lemma powOfAdditive_isMultiplicative
     {R : Type u_1} [CommMonoidWithZero R] (k : R)
-    {f : ArithmeticFunction ℕ} (hf : f.IsAdditive) :
+    {f : ArithmeticFunction ℕ} (hf : f.IsAdditive') :
     (toArithmeticFunction (fun n ↦ k ^ (f n))).IsMultiplicative := by
-  simp only [IsAdditive, ne_eq] at hf
+  simp only [IsAdditive', ne_eq] at hf
   have := hf one_ne_zero one_ne_zero (coprime_one_right 1)
   rw [mul_one, left_eq_add] at this
   simp only [IsMultiplicative, toArithmeticFunction, coe_mk, one_ne_zero, ↓reduceIte, this,

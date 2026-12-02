@@ -213,7 +213,7 @@ theorem hadamard_factorization_of_order_reindex {ι : Type*} {f : ℂ → ℂ} {
         f z =
           Complex.exp (Polynomial.eval z P) *
             z ^ (analyticOrderNatAt f 0) *
-            (∏' i : ι, weierstrassFactor (Nat.floor ρ)
+            (∏' i : ι, weierstrassFactor' (Nat.floor ρ)
               (z / divisorZeroIndex₀_val (e i))) := by
   classical
   rcases hadamard_factorization_of_order (f := f) (ρ := ρ) hρ hnot horder with
@@ -290,7 +290,7 @@ theorem hadamard_factorization_of_order_centered_reindex {ι : Type*} {f : ℂ �
         f z =
           Complex.exp (Polynomial.eval (z - c) P) *
             (z - c) ^ (analyticOrderNatAt f c) *
-            (∏' i : ι, weierstrassFactor (Nat.floor ρ)
+            (∏' i : ι, weierstrassFactor' (Nat.floor ρ)
               ((z - c) / divisorZeroIndex₀_val (e i))) := by
   classical
   rcases hadamard_factorization_of_order_centered

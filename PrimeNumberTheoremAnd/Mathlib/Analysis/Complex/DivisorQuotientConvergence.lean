@@ -36,7 +36,7 @@ theorem tendstoLocallyUniformlyOn_divisorPartialProduct_univ
   have hprod :
       HasProdLocallyUniformlyOn
         (fun (p : divisorZeroIndex₀ f (Set.univ : Set ℂ)) (z : ℂ) =>
-          weierstrassFactor m (z / divisorZeroIndex₀_val p))
+          weierstrassFactor' m (z / divisorZeroIndex₀_val p))
         (divisorCanonicalProduct m f (Set.univ : Set ℂ))
         (Set.univ : Set ℂ) :=
     hasProdLocallyUniformlyOn_divisorCanonicalProduct_univ (m := m) (f := f) h_sum
@@ -316,7 +316,7 @@ theorem divisorComplementCanonicalProduct_ne_zero_at
     divisorComplementCanonicalProduct m f z₀ z₀ ≠ 0 := by
   let Φ : divisorZeroIndex₀ f (Set.univ : Set ℂ) → ℂ :=
     fun p => if divisorZeroIndex₀_val p = z₀ then (1 : ℂ)
-      else weierstrassFactor m (z₀ / divisorZeroIndex₀_val p)
+      else weierstrassFactor' m (z₀ / divisorZeroIndex₀_val p)
   let a : divisorZeroIndex₀ f (Set.univ : Set ℂ) → ℂ := fun p => Φ p - 1
   have hΦ_ne : ∀ p, Φ p ≠ 0 := by
     intro p
@@ -332,10 +332,10 @@ theorem divisorComplementCanonicalProduct_ne_zero_at
           exact (show False from (by simpa using (show (0 : ℂ) ≠ (1 : ℂ) from by simp) h01))
         · have : z₀ = divisorZeroIndex₀_val p := (div_eq_one_iff_eq hp0).1 h
           exact hval this.symm
-      have hE : weierstrassFactor m (z₀ / divisorZeroIndex₀_val p) ≠ 0 := by
+      have hE : weierstrassFactor' m (z₀ / divisorZeroIndex₀_val p) ≠ 0 := by
         intro h0
         have : z₀ / divisorZeroIndex₀_val p = (1 : ℂ) :=
-          (weierstrassFactor_eq_zero_iff (m := m) (z := z₀ / divisorZeroIndex₀_val p)).1 h0
+          (weierstrassFactor_eq_zero_iff' (m := m) (z := z₀ / divisorZeroIndex₀_val p)).1 h0
         exact hz this
       simp [Φ, hp, hE]
   have hz0_le : ‖z₀‖ ≤ max ‖z₀‖ 1 := le_max_left _ _
@@ -384,7 +384,7 @@ theorem divisorComplementCanonicalProduct_ne_zero_at
           _ = (1 / 2 : ℝ) := hRhalf
       exact le_of_lt hzlt
     have hE :
-        ‖weierstrassFactor m (z₀ / divisorZeroIndex₀_val p) - 1‖ ≤
+        ‖weierstrassFactor' m (z₀ / divisorZeroIndex₀_val p) - 1‖ ≤
           4 * ‖z₀ / divisorZeroIndex₀_val p‖ ^ (m + 1) :=
       weierstrassFactor_sub_one_pow_bound (m := m) (z := z₀ / divisorZeroIndex₀_val p) hz_div
     have hz_pow :
@@ -405,10 +405,10 @@ theorem divisorComplementCanonicalProduct_ne_zero_at
       have : ‖divisorZeroIndex₀_val p‖ ≤ R := by
         simp [h, R]  -- `‖z₀‖ ≤ max ‖z₀‖ 1`
       exact (not_lt_of_ge this) (lt_trans (by nlinarith [hRpos]) hp)
-    have ha : ‖a p‖ = ‖weierstrassFactor m (z₀ / divisorZeroIndex₀_val p) - 1‖ := by
+    have ha : ‖a p‖ = ‖weierstrassFactor' m (z₀ / divisorZeroIndex₀_val p) - 1‖ := by
       simp [a, Φ, hp_ne, sub_eq_add_neg]
     calc
-      ‖a p‖ = ‖weierstrassFactor m (z₀ / divisorZeroIndex₀_val p) - 1‖ := ha
+      ‖a p‖ = ‖weierstrassFactor' m (z₀ / divisorZeroIndex₀_val p) - 1‖ := ha
       _ ≤ 4 * ‖z₀ / divisorZeroIndex₀_val p‖ ^ (m + 1) := by
             simpa [sub_eq_add_neg, add_comm] using hE
       _ ≤ 4 * (R ^ (m + 1) * (‖divisorZeroIndex₀_val p‖⁻¹ ^ (m + 1))) := by

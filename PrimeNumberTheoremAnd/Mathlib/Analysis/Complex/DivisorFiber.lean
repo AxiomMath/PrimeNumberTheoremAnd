@@ -189,7 +189,7 @@ lemma weierstrassFactor_div_ne_zero_on_ball_of_not_mem_fiberFinset
       Metric.ball z₀ ε ∩ (MeromorphicOn.divisor f (Set.univ : Set ℂ)).support = {z₀})
     (p : divisorZeroIndex₀ f (Set.univ : Set ℂ))
     (hp : p ∉ divisorZeroIndex₀_fiberFinset (f := f) z₀) :
-    ∀ z ∈ Metric.ball z₀ ε, weierstrassFactor m (z / divisorZeroIndex₀_val p) ≠ 0 := by
+    ∀ z ∈ Metric.ball z₀ ε, weierstrassFactor' m (z / divisorZeroIndex₀_val p) ≠ 0 := by
   have hp' : divisorZeroIndex₀_val p ≠ z₀ :=
     (not_mem_divisorZeroIndex₀_fiberFinset_iff_val_ne (f := f) z₀ p).1 hp
   exact weierstrassFactor_div_ne_zero_on_ball_of_val_ne (m := m) (f := f) (z₀ := z₀)

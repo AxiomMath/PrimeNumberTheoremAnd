@@ -70,7 +70,7 @@ lemma norm_inv_weierstrassFactor_le_exp_near
     {m : ℕ} {τ r : ℝ} {u a : ℂ}
     (hur : ‖u‖ = r) (ha : a ≠ 0) (hr : r ≠ ‖a‖)
     (hmτ : (m : ℝ) ≤ τ) :
-    ‖(weierstrassFactor m (u / a))⁻¹‖
+    ‖(weierstrassFactor' m (u / a))⁻¹‖
       ≤ Real.exp (CartanBound.φ (r / ‖a‖) + (m : ℝ) * (1 + (r / ‖a‖) ^ τ)) := by
   have hlog_one :
       Real.log ‖(1 : ℂ) - u / a‖ ≥ -CartanBound.φ (r / ‖a‖) :=
@@ -78,7 +78,7 @@ lemma norm_inv_weierstrassFactor_le_exp_near
   have hbase :=
     log_norm_weierstrassFactor_ge_log_norm_one_sub_sub (m := m) (z := (u / a))
   have hlogE :
-      Real.log ‖weierstrassFactor m (u / a)‖
+      Real.log ‖weierstrassFactor' m (u / a)‖
         ≥ -CartanBound.φ (r / ‖a‖) - (m : ℝ) * max 1 (‖u / a‖ ^ m) := by
     have hpls :=
       norm_partialLogSum_le_nat_mul_max_one_norm_pow m (u / a)
@@ -87,24 +87,24 @@ lemma norm_inv_weierstrassFactor_le_exp_near
       max 1 (‖u / a‖ ^ m) ≤ 1 + (r / ‖a‖) ^ τ :=
     max_one_norm_div_pow_le_one_add_rpow (m := m) (τ := τ) (r := r) (u := u) (a := a) hur hmτ
   have hneglog :
-      -Real.log ‖weierstrassFactor m (u / a)‖
+      -Real.log ‖weierstrassFactor' m (u / a)‖
         ≤ CartanBound.φ (r / ‖a‖) + (m : ℝ) * (1 + (r / ‖a‖) ^ τ) := by
-    have : -Real.log ‖weierstrassFactor m (u / a)‖
+    have : -Real.log ‖weierstrassFactor' m (u / a)‖
         ≤ CartanBound.φ (r / ‖a‖) + (m : ℝ) * max 1 (‖u / a‖ ^ m) := by
       linarith [hlogE]
     have hm0 : 0 ≤ (m : ℝ) := by exact_mod_cast (Nat.zero_le m)
     exact this.trans (by nlinarith [mul_le_mul_of_nonneg_left hmax hm0])
-  have hpos : 0 < ‖weierstrassFactor m (u / a)‖ := by
-    have : weierstrassFactor m (u / a) ≠ 0 := by
+  have hpos : 0 < ‖weierstrassFactor' m (u / a)‖ := by
+    have : weierstrassFactor' m (u / a) ≠ 0 := by
       intro h0
-      have : u / a = (1 : ℂ) := (weierstrassFactor_eq_zero_iff m (u / a)).1 h0
+      have : u / a = (1 : ℂ) := (weierstrassFactor_eq_zero_iff' m (u / a)).1 h0
       have : u = a := (div_eq_one_iff_eq ha).1 this
       have : r = ‖a‖ := by simpa [this] using hur.symm
       exact (hr this).elim
     exact norm_pos_iff.2 this
   have hEq :
-      ‖(weierstrassFactor m (u / a))⁻¹‖ =
-        Real.exp (-Real.log ‖weierstrassFactor m (u / a)‖) := by
+      ‖(weierstrassFactor' m (u / a))⁻¹‖ =
+        Real.exp (-Real.log ‖weierstrassFactor' m (u / a)‖) := by
     simp [norm_inv, Real.exp_neg, Real.exp_log hpos]
   have := Real.exp_le_exp.2 hneglog
   simpa [hEq] using this
@@ -117,7 +117,7 @@ lemma norm_inv_weierstrassFactor_le_exp_far
     {m : ℕ} {τ r : ℝ} {u a : ℂ}
     (hur : ‖u‖ = r) (ha : a ≠ 0)
     (hz : ‖u / a‖ ≤ (1 / 2 : ℝ)) (hτ_le : τ ≤ (m + 1 : ℝ)) :
-    ‖(weierstrassFactor m (u / a))⁻¹‖ ≤ Real.exp ((2 : ℝ) * (r / ‖a‖) ^ τ) := by
+    ‖(weierstrassFactor' m (u / a))⁻¹‖ ≤ Real.exp ((2 : ℝ) * (r / ‖a‖) ^ τ) := by
   by_cases hu : u = 0
   · subst hu
     have hr0 : r = 0 := by simpa [hur] using (norm_zero : ‖(0 : ℂ)‖ = 0)
@@ -130,8 +130,8 @@ lemma norm_inv_weierstrassFactor_le_exp_far
     simpa using hexp
   have hlogE :=
     log_norm_weierstrassFactor_ge_neg_two_pow (m := m) (z := (u / a)) hz
-  have hneglog : -Real.log ‖weierstrassFactor m (u / a)‖ ≤ (2 : ℝ) * (r / ‖a‖) ^ τ := by
-    have h1 : -Real.log ‖weierstrassFactor m (u / a)‖ ≤ (2 : ℝ) * ‖u / a‖ ^ (m + 1) := by
+  have hneglog : -Real.log ‖weierstrassFactor' m (u / a)‖ ≤ (2 : ℝ) * (r / ‖a‖) ^ τ := by
+    have h1 : -Real.log ‖weierstrassFactor' m (u / a)‖ ≤ (2 : ℝ) * ‖u / a‖ ^ (m + 1) := by
       linarith [hlogE]
     set x : ℝ := ‖u / a‖
     have hx1 : x ≤ 1 := le_trans (by simpa [x] using hz) (by norm_num)
@@ -150,17 +150,17 @@ lemma norm_inv_weierstrassFactor_le_exp_far
     have h3 : (‖u‖ / ‖a‖) ^ τ = (r / ‖a‖) ^ τ := by
       simp [hur]
     exact (h1.trans h2).trans_eq (by simp [h3])
-  have hpos : 0 < ‖weierstrassFactor m (u / a)‖ := by
-    have : weierstrassFactor m (u / a) ≠ 0 := by
+  have hpos : 0 < ‖weierstrassFactor' m (u / a)‖ := by
+    have : weierstrassFactor' m (u / a) ≠ 0 := by
       intro h0
-      have : u / a = (1 : ℂ) := (weierstrassFactor_eq_zero_iff m (u / a)).1 h0
+      have : u / a = (1 : ℂ) := (weierstrassFactor_eq_zero_iff' m (u / a)).1 h0
       have : u = a := (div_eq_one_iff_eq ha).1 this
       have : (‖u / a‖ : ℝ) = 1 := by simpa [this] using (by simp [ha])
       linarith [hz, this]
     exact norm_pos_iff.2 this
   have hEq :
-      ‖(weierstrassFactor m (u / a))⁻¹‖ =
-        Real.exp (-Real.log ‖weierstrassFactor m (u / a)‖) := by
+      ‖(weierstrassFactor' m (u / a))⁻¹‖ =
+        Real.exp (-Real.log ‖weierstrassFactor' m (u / a)‖) := by
     simp [norm_inv, Real.exp_neg, Real.exp_log hpos]
   have := Real.exp_le_exp.2 hneglog
   simpa [hEq] using this

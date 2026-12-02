@@ -40,13 +40,13 @@ lemma Differentiable.comp_ofReal {e : ℂ → ℂ} (h : Differentiable ℂ e) :
     Differentiable ℝ (fun x : ℝ ↦ e x) :=
   fun _ ↦ h.differentiableAt.comp_ofReal
 
-lemma DifferentiableAt.ofReal_comp {z : ℝ} {f : ℝ → ℝ} (hf : DifferentiableAt ℝ f z) :
+lemma DifferentiableAt.ofReal_comp' {z : ℝ} {f : ℝ → ℝ} (hf : DifferentiableAt ℝ f z) :
     DifferentiableAt ℝ (fun (y : ℝ) ↦ (f y : ℂ)) z :=
   hf.hasDerivAt.ofReal_comp.differentiableAt
 
 lemma Differentiable.ofReal_comp {f : ℝ → ℝ} (hf : Differentiable ℝ f) :
     Differentiable ℝ (fun (y : ℝ) ↦ (f y : ℂ)) :=
-  fun _ ↦ hf.differentiableAt.ofReal_comp
+  fun _ ↦ hf.differentiableAt.ofReal_comp'
 
 open Complex ContinuousLinearMap in
 lemma HasDerivAt.of_hasDerivAt_ofReal_comp {z : ℝ} {f : ℝ → ℝ} {u : ℂ}
@@ -62,7 +62,7 @@ lemma HasDerivAt.of_hasDerivAt_ofReal_comp {z : ℝ} {f : ℝ → ℝ} {u : ℂ}
 
 lemma DifferentiableAt.ofReal_comp_iff {z : ℝ} {f : ℝ → ℝ} :
     DifferentiableAt ℝ (fun (y : ℝ) ↦ (f y : ℂ)) z ↔ DifferentiableAt ℝ f z := by
-  refine ⟨fun H ↦ ?_, ofReal_comp⟩
+  refine ⟨fun H ↦ ?_, ofReal_comp'⟩
   obtain ⟨u, _, hu₂⟩ := H.hasDerivAt.of_hasDerivAt_ofReal_comp
   exact HasDerivAt.differentiableAt hu₂
 

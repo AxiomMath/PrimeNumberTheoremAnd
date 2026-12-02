@@ -723,7 +723,7 @@ theorem differentiableAt_digamma_of_re_pos {z₀ : ℂ} (hz₀ : 0 < z₀.re) :
 
 /-- The digamma function grows at most logarithmically on vertical strips inside the right
 half-plane: on `a ≤ z.re ≤ b` with `0 < a`, `‖digamma z‖ ≤ C * Real.log (|z.im| + 2)`. -/
-theorem exists_norm_digamma_le_log {a b : ℝ} (ha : 0 < a) :
+theorem exists_norm_digamma_le_log' {a b : ℝ} (ha : 0 < a) :
     ∃ C : ℝ, 0 < C ∧ ∀ z : ℂ, a ≤ z.re → z.re ≤ b →
       ‖digamma z‖ ≤ C * Real.log (|z.im| + 2) := by
   set c : ℝ := min a 1 with hc_def
@@ -871,7 +871,7 @@ explicit-formula contour integrals. -/
 theorem exists_norm_digamma_div_two_le_log {a b : ℝ} (ha : 0 < a) :
     ∃ C : ℝ, 0 < C ∧ ∀ w : ℂ, a ≤ w.re → w.re ≤ b →
       ‖digamma (w / 2)‖ ≤ C * Real.log (|w.im| + 2) := by
-  obtain ⟨C, hC, hbound⟩ := exists_norm_digamma_le_log (a := a / 2) (b := b / 2) (by linarith)
+  obtain ⟨C, hC, hbound⟩ := exists_norm_digamma_le_log' (a := a / 2) (b := b / 2) (by linarith)
   refine ⟨C, hC, fun w hwa hwb => ?_⟩
   have h2 : (2 : ℂ) = ((2 : ℝ) : ℂ) := by norm_num
   have hre2 : (w / 2).re = w.re / 2 := by rw [h2, div_ofReal_re]

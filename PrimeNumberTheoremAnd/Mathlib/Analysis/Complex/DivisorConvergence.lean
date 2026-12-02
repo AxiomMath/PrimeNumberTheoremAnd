@@ -183,14 +183,14 @@ theorem hasProdUniformlyOn_divisorCanonicalProduct_univ
       ‖divisorZeroIndex₀_val p‖⁻¹ ^ (m + 1))) :
     HasProdUniformlyOn
       (fun (p : divisorZeroIndex₀ f (Set.univ : Set ℂ)) (z : ℂ) =>
-        weierstrassFactor m (z / divisorZeroIndex₀_val p))
+        weierstrassFactor' m (z / divisorZeroIndex₀_val p))
       (divisorCanonicalProduct m f (Set.univ : Set ℂ)) K := by
   rcases (isBounded_iff_forall_norm_le.1 hK.isBounded) with ⟨R0, hR0⟩
   set R : ℝ := max R0 1
   have hRpos : 0 < R := lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1) (le_max_right _ _)
   have hnormK : ∀ z ∈ K, ‖z‖ ≤ R := fun z hzK => le_trans (hR0 z hzK) (le_max_left _ _)
   let g : divisorZeroIndex₀ f (Set.univ : Set ℂ) → ℂ → ℂ :=
-    fun p z => weierstrassFactor m (z / divisorZeroIndex₀_val p) - 1
+    fun p z => weierstrassFactor' m (z / divisorZeroIndex₀_val p) - 1
   let u : divisorZeroIndex₀ f (Set.univ : Set ℂ) → ℝ :=
     fun p => (4 * R ^ (m + 1)) * (‖divisorZeroIndex₀_val p‖⁻¹ ^ (m + 1))
   have hu : Summable u := h_sum.mul_left (4 * R ^ (m + 1))
@@ -213,7 +213,7 @@ theorem hasProdUniformlyOn_divisorCanonicalProduct_univ
     have hz_div : ‖z / divisorZeroIndex₀_val p‖ ≤ (1 / 2 : ℝ) := by
       exact norm_div_le_half_of_norm_le_of_two_mul_lt hRpos hzle hp
     have hE :
-        ‖weierstrassFactor m (z / divisorZeroIndex₀_val p) - 1‖ ≤
+        ‖weierstrassFactor' m (z / divisorZeroIndex₀_val p) - 1‖ ≤
           4 * ‖z / divisorZeroIndex₀_val p‖ ^ (m + 1) :=
       weierstrassFactor_sub_one_pow_bound (m := m) (z := z / divisorZeroIndex₀_val p) hz_div
     have hz_pow :
@@ -233,11 +233,11 @@ theorem hasProdUniformlyOn_divisorCanonicalProduct_univ
     nlinarith [hE, hz_pow]
   have hcts : ∀ p, ContinuousOn (g p) K := by
     intro p
-    have hcontE : Continuous (fun z : ℂ => weierstrassFactor m z) :=
-      (differentiable_weierstrassFactor m).continuous
+    have hcontE : Continuous (fun z : ℂ => weierstrassFactor' m z) :=
+      (differentiable_weierstrassFactor' m).continuous
     have hdiv : Continuous fun z : ℂ => z / divisorZeroIndex₀_val p := by
       simpa [div_eq_mul_inv] using! (continuous_id.mul continuous_const)
-    have hcont : Continuous fun z : ℂ => weierstrassFactor m (z / divisorZeroIndex₀_val p) :=
+    have hcont : Continuous fun z : ℂ => weierstrassFactor' m (z / divisorZeroIndex₀_val p) :=
       hcontE.comp hdiv
     simpa only [g] using hcont.continuousOn.fun_sub continuous_const.continuousOn
   have hprod :
@@ -257,11 +257,11 @@ theorem hasProdLocallyUniformlyOn_divisorCanonicalProduct_univ
       ‖divisorZeroIndex₀_val p‖⁻¹ ^ (m + 1))) :
     HasProdLocallyUniformlyOn
       (fun (p : divisorZeroIndex₀ f (Set.univ : Set ℂ)) (z : ℂ) =>
-        weierstrassFactor m (z / divisorZeroIndex₀_val p))
+        weierstrassFactor' m (z / divisorZeroIndex₀_val p))
       (divisorCanonicalProduct m f (Set.univ : Set ℂ))
       (Set.univ : Set ℂ) := by
   refine hasProdLocallyUniformlyOn_of_forall_compact
-      (f := fun p z => weierstrassFactor m (z / divisorZeroIndex₀_val p))
+      (f := fun p z => weierstrassFactor' m (z / divisorZeroIndex₀_val p))
       (g := divisorCanonicalProduct m f (Set.univ : Set ℂ))
       (s := (Set.univ : Set ℂ)) isOpen_univ ?_
   intro K hKU hK
@@ -276,7 +276,7 @@ theorem differentiableOn_divisorCanonicalProduct_univ
   have hloc :
       TendstoLocallyUniformlyOn
         (fun (s : Finset (divisorZeroIndex₀ f (Set.univ : Set ℂ))) (z : ℂ) =>
-          ∏ p ∈ s, weierstrassFactor m (z / divisorZeroIndex₀_val p))
+          ∏ p ∈ s, weierstrassFactor' m (z / divisorZeroIndex₀_val p))
         (divisorCanonicalProduct m f (Set.univ : Set ℂ))
         Filter.atTop (Set.univ : Set ℂ) := by
     simpa [HasProdLocallyUniformlyOn] using
@@ -284,15 +284,15 @@ theorem differentiableOn_divisorCanonicalProduct_univ
   have hF :
       ∀ᶠ s : Finset (divisorZeroIndex₀ f (Set.univ : Set ℂ)) in Filter.atTop,
         DifferentiableOn ℂ
-          (fun z : ℂ => ∏ p ∈ s, weierstrassFactor m (z / divisorZeroIndex₀_val p))
+          (fun z : ℂ => ∏ p ∈ s, weierstrassFactor' m (z / divisorZeroIndex₀_val p))
           (Set.univ : Set ℂ) := by
     refine Filter.Eventually.of_forall ?_
     intro s
     have hdiff :
         Differentiable ℂ
-          (fun z : ℂ => ∏ p ∈ s, weierstrassFactor m (z / divisorZeroIndex₀_val p)) := by
+          (fun z : ℂ => ∏ p ∈ s, weierstrassFactor' m (z / divisorZeroIndex₀_val p)) := by
       let F : divisorZeroIndex₀ f (Set.univ : Set ℂ) → ℂ → ℂ :=
-        fun p z => weierstrassFactor m (z / divisorZeroIndex₀_val p)
+        fun p z => weierstrassFactor' m (z / divisorZeroIndex₀_val p)
       have hF' : ∀ p ∈ s, Differentiable ℂ (F p) := by
         intro p hp
         have hdiv : Differentiable ℂ (fun z : ℂ => z / divisorZeroIndex₀_val p) := by
@@ -300,7 +300,7 @@ theorem differentiableOn_divisorCanonicalProduct_univ
             (differentiable_id : Differentiable ℂ (fun z : ℂ => z)).mul_const
               ((divisorZeroIndex₀_val p)⁻¹)
           simp [div_eq_mul_inv]
-        exact (differentiable_weierstrassFactor m).comp hdiv
+        exact (differentiable_weierstrassFactor' m).comp hdiv
       simpa [F] using (Differentiable.fun_finsetProd (𝕜 := ℂ) (f := F) (u := s) hF')
     simpa using hdiff.differentiableOn
   have : (Filter.atTop : Filter (Finset (divisorZeroIndex₀ f (Set.univ : Set ℂ)))).NeBot :=
@@ -334,7 +334,7 @@ theorem logDeriv_divisorCanonicalProduct_one_eq_tsum
       ∑' p : divisorZeroIndex₀ f (Set.univ : Set ℂ),
         (1 / (z - divisorZeroIndex₀_val p) + 1 / divisorZeroIndex₀_val p) := by
   let Φ : divisorZeroIndex₀ f (Set.univ : Set ℂ) → ℂ → ℂ :=
-    fun p w => weierstrassFactor 1 (w / divisorZeroIndex₀_val p)
+    fun p w => weierstrassFactor' 1 (w / divisorZeroIndex₀_val p)
   have hf : ∀ p, Φ p z ≠ 0 := by
     intro p
     have hp0 : divisorZeroIndex₀_val p ≠ 0 := divisorZeroIndex₀_val_ne_zero p
@@ -348,7 +348,7 @@ theorem logDeriv_divisorCanonicalProduct_one_eq_tsum
         (differentiable_id : Differentiable ℂ (fun w : ℂ => w)).mul_const
           ((divisorZeroIndex₀_val p)⁻¹)
       simp [div_eq_mul_inv]
-    exact ((differentiable_weierstrassFactor 1).comp hdiv).differentiableOn
+    exact ((differentiable_weierstrassFactor' 1).comp hdiv).differentiableOn
   have hm' : Summable fun p => logDeriv (Φ p) z := by
     have hm :
         Summable (fun p : divisorZeroIndex₀ f (Set.univ : Set ℂ) =>

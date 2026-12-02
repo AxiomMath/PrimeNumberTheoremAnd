@@ -85,17 +85,17 @@ lemma exists_ball_inter_divisor_support_eq_singleton_of_index
 
 /-- The canonical product attached to the (nonzero) divisor of `f` on `U`. -/
 noncomputable def divisorCanonicalProduct (m : ℕ) (f : ℂ → ℂ) (U : Set ℂ) (z : ℂ) : ℂ :=
-  ∏' p : divisorZeroIndex₀ f U, weierstrassFactor m (z / divisorZeroIndex₀_val p)
+  ∏' p : divisorZeroIndex₀ f U, weierstrassFactor' m (z / divisorZeroIndex₀_val p)
 
 /-- Reindex the divisor canonical product along an equivalence. -/
 theorem divisorCanonicalProduct_eq_tprod_of_equiv
     {ι : Type*} (m : ℕ) (f : ℂ → ℂ) (U : Set ℂ)
     (e : ι ≃ divisorZeroIndex₀ f U) (z : ℂ) :
     divisorCanonicalProduct m f U z =
-      ∏' i : ι, weierstrassFactor m (z / divisorZeroIndex₀_val (e i)) := by
+      ∏' i : ι, weierstrassFactor' m (z / divisorZeroIndex₀_val (e i)) := by
   simpa [divisorCanonicalProduct] using
     (e.tprod_eq (fun p : divisorZeroIndex₀ f U =>
-      weierstrassFactor m (z / divisorZeroIndex₀_val p))).symm
+      weierstrassFactor' m (z / divisorZeroIndex₀_val p))).symm
 
 /-- If a sequence enumerates the nonzero divisor indices, the divisor-indexed product is the
 corresponding canonical product. -/

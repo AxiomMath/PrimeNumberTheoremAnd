@@ -31,17 +31,17 @@ namespace Complex
 
 /-- The canonical product `∏' n, E_m(z / a_n)` for a sequence `a`. -/
 def canonicalProduct (m : ℕ) (a : ℕ → ℂ) (z : ℂ) : ℂ :=
-  ∏' n : ℕ, weierstrassFactor m (z / a n)
+  ∏' n : ℕ, weierstrassFactor' m (z / a n)
 
 @[simp] theorem canonicalProduct_def (m : ℕ) (a : ℕ → ℂ) (z : ℂ) :
-    canonicalProduct m a z = ∏' n : ℕ, weierstrassFactor m (z / a n) :=
+    canonicalProduct m a z = ∏' n : ℕ, weierstrassFactor' m (z / a n) :=
   rfl
 
 /-- The canonical product converges locally uniformly on `ℂ` under the standard summability
 hypothesis. -/
 theorem hasProdLocallyUniformlyOn_canonicalProduct {m : ℕ} {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (m + 1))) (h_nonzero : ∀ n, a n ≠ 0) :
-    HasProdLocallyUniformlyOn (fun n z ↦ weierstrassFactor m (z / a n))
+    HasProdLocallyUniformlyOn (fun n z ↦ weierstrassFactor' m (z / a n))
       (canonicalProduct m a) Set.univ := by
   simpa [canonicalProduct] using!
     hasProdLocallyUniformlyOn_weierstrassFactor_div_of_summable_inv_pow
@@ -51,7 +51,7 @@ theorem hasProdLocallyUniformlyOn_canonicalProduct {m : ℕ} {a : ℕ → ℂ}
 summability hypothesis. -/
 theorem multipliableLocallyUniformlyOn_canonicalProduct {m : ℕ} {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (m + 1))) (h_nonzero : ∀ n, a n ≠ 0) :
-    MultipliableLocallyUniformlyOn (fun n z ↦ weierstrassFactor m (z / a n))
+    MultipliableLocallyUniformlyOn (fun n z ↦ weierstrassFactor' m (z / a n))
       (Set.univ : Set ℂ) := by
   simpa using
     (hasProdLocallyUniformlyOn_canonicalProduct h_sum h_nonzero).multipliableLocallyUniformlyOn
@@ -61,9 +61,9 @@ hypothesis. -/
 theorem hasProdUniformlyOn_canonicalProduct_compact {m : ℕ} {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (m + 1))) (h_nonzero : ∀ n, a n ≠ 0)
     {K : Set ℂ} (hK : IsCompact K) :
-    HasProdUniformlyOn (fun n z ↦ weierstrassFactor m (z / a n)) (canonicalProduct m a) K := by
+    HasProdUniformlyOn (fun n z ↦ weierstrassFactor' m (z / a n)) (canonicalProduct m a) K := by
   have hloc :
-      HasProdLocallyUniformlyOn (fun n z ↦ weierstrassFactor m (z / a n))
+      HasProdLocallyUniformlyOn (fun n z ↦ weierstrassFactor' m (z / a n))
         (canonicalProduct m a) K :=
     (hasProdLocallyUniformlyOn_canonicalProduct h_sum h_nonzero).mono (by simp : K ⊆ Set.univ)
   exact hloc.hasProdUniformlyOn_of_isCompact hK
@@ -72,7 +72,7 @@ theorem hasProdUniformlyOn_canonicalProduct_compact {m : ℕ} {a : ℕ → ℂ}
 theorem canonicalProduct_converges_uniformOn_compact {m : ℕ} {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (m + 1))) (h_nonzero : ∀ n, a n ≠ 0) :
     ∀ K : Set ℂ, IsCompact K →
-      TendstoUniformlyOn (fun s z => ∏ n ∈ s, weierstrassFactor m (z / a n))
+      TendstoUniformlyOn (fun s z => ∏ n ∈ s, weierstrassFactor' m (z / a n))
         (canonicalProduct m a) Filter.atTop K := by
   intro K hK
   exact (hasProdUniformlyOn_iff_tendstoUniformlyOn.1
@@ -85,12 +85,12 @@ theorem differentiable_canonicalProduct {m : ℕ} {a : ℕ → ℂ}
   have hloc :=
     HasProdLocallyUniformlyOn.tendstoLocallyUniformlyOn_finsetRange
       (hasProdLocallyUniformlyOn_canonicalProduct h_sum h_nonzero)
-  have hfactor : ∀ i : ℕ, Differentiable ℂ (fun z ↦ weierstrassFactor m (z / a i)) := by
+  have hfactor : ∀ i : ℕ, Differentiable ℂ (fun z ↦ weierstrassFactor' m (z / a i)) := by
     intro i
-    simpa using! (differentiable_weierstrassFactor m).comp (differentiable_id.div_const (a i))
+    simpa using! (differentiable_weierstrassFactor' m).comp (differentiable_id.div_const (a i))
   have hpartial :
       ∀ᶠ N in Filter.atTop,
-        DifferentiableOn ℂ (fun z ↦ ∏ n ∈ Finset.range N, weierstrassFactor m (z / a n))
+        DifferentiableOn ℂ (fun z ↦ ∏ n ∈ Finset.range N, weierstrassFactor' m (z / a n))
           Set.univ := by
     filter_upwards with N
     simpa [differentiableOn_univ] using
@@ -107,13 +107,13 @@ theorem analyticOnNhd_canonicalProduct {m : ℕ} {a : ℕ → ℂ}
 /-- Genus-one Weierstrass factors contribute the usual `1 / (z - a) + 1 / a` term to
 the logarithmic derivative. -/
 theorem logDeriv_weierstrassFactor_one_div {a z : ℂ} (ha : a ≠ 0) (hz : z ≠ a) :
-    logDeriv (fun w : ℂ => weierstrassFactor 1 (w / a)) z =
+    logDeriv (fun w : ℂ => weierstrassFactor' 1 (w / a)) z =
       1 / (z - a) + 1 / a := by
   have hE :
-      (fun w : ℂ => weierstrassFactor 1 (w / a)) =
+      (fun w : ℂ => weierstrassFactor' 1 (w / a)) =
         fun w : ℂ => (1 - w / a) * exp (w / a) := by
     ext w
-    simp [weierstrassFactor_def, partialLogSum_eq_sum]
+    simp [weierstrassFactor_def', partialLogSum_eq_sum]
   have hf : (1 - z / a) ≠ 0 := by
     intro hzero
     have hdiv : z / a = 1 := by
@@ -148,7 +148,7 @@ theorem logDeriv_weierstrassFactor_one_div {a z : ℂ} (ha : a ≠ 0) (hz : z �
 theorem canonicalProduct_apply_eq_zero {m : ℕ} {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (m + 1))) (h_nonzero : ∀ n, a n ≠ 0) (n : ℕ) :
     canonicalProduct m a (a n) = 0 := by
-  let f : ℕ → ℂ := fun k ↦ weierstrassFactor m (a n / a k)
+  let f : ℕ → ℂ := fun k ↦ weierstrassFactor' m (a n / a k)
   have hmult : Multipliable f :=
     (multipliableLocallyUniformlyOn_canonicalProduct h_sum h_nonzero).multipliable (by simp)
   have htend :
@@ -176,7 +176,7 @@ theorem canonicalProduct_ne_zero {m : ℕ} {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (m + 1))) (h_nonzero : ∀ n, a n ≠ 0)
     {z : ℂ} (hz : z ∉ Set.range a) :
     canonicalProduct m a z ≠ 0 := by
-  let f : ℕ → ℂ := fun n ↦ weierstrassFactor m (z / a n) - 1
+  let f : ℕ → ℂ := fun n ↦ weierstrassFactor' m (z / a n) - 1
   have hfn : ∀ n, 1 + f n ≠ 0 := by
     intro n
     have hza : z ≠ a n := by
@@ -185,21 +185,21 @@ theorem canonicalProduct_ne_zero {m : ℕ} {a : ℕ → ℂ}
     simpa [f] using (weierstrassFactor_div_ne_zero_iff (m := m) (a := a n) (z := z)
       (h_nonzero n)).2 hza
   have hnormsumm :
-      Summable (fun n : ℕ ↦ ‖weierstrassFactor m (z / a n) - 1‖) :=
+      Summable (fun n : ℕ ↦ ‖weierstrassFactor' m (z / a n) - 1‖) :=
     summable_norm_weierstrassFactor_div_sub_one_of_summable_inv_pow
       (m := m) (a := a) h_sum h_nonzero z
   simpa [canonicalProduct, f] using
     (tprod_one_add_ne_zero_of_summable (f := f) hfn hnormsumm)
 
 theorem differentiableOn_canonicalPartialProduct (m : ℕ) (a : ℕ → ℂ) (N : ℕ) :
-    DifferentiableOn ℂ (fun z ↦ ∏ k ∈ Finset.range N, weierstrassFactor m (z / a k)) Set.univ := by
+    DifferentiableOn ℂ (fun z ↦ ∏ k ∈ Finset.range N, weierstrassFactor' m (z / a k)) Set.univ := by
   simpa [differentiableOn_univ] using
     (Differentiable.fun_finsetProd (u := Finset.range N) fun i _ =>
-      (differentiable_weierstrassFactor m).comp (differentiable_id.div_const (a i)))
+      (differentiable_weierstrassFactor' m).comp (differentiable_id.div_const (a i)))
 
 private theorem tendsto_deriv_canonicalPartialProduct {m : ℕ} {a : ℕ → ℂ}
     (h_sum : Summable (fun n : ℕ => ‖a n‖⁻¹ ^ (m + 1))) (h_nonzero : ∀ n, a n ≠ 0) (n : ℕ) :
-    Tendsto (fun N ↦ deriv (fun z ↦ ∏ k ∈ Finset.range N, weierstrassFactor m (z / a k)) (a n))
+    Tendsto (fun N ↦ deriv (fun z ↦ ∏ k ∈ Finset.range N, weierstrassFactor' m (z / a k)) (a n))
       Filter.atTop
       (𝓝 (deriv (canonicalProduct m a) (a n))) := by
   have hloc :=
@@ -209,7 +209,7 @@ private theorem tendsto_deriv_canonicalPartialProduct {m : ℕ} {a : ℕ → ℂ
   have hpartial :
       ∀ᶠ N in Filter.atTop,
         DifferentiableOn ℂ
-          (fun z ↦ ∏ k ∈ Finset.range N, weierstrassFactor m (z / a k)) Set.univ := by
+          (fun z ↦ ∏ k ∈ Finset.range N, weierstrassFactor' m (z / a k)) Set.univ := by
     filter_upwards with N
     exact differentiableOn_canonicalPartialProduct m a N
   simpa [canonicalProduct] using!
@@ -242,7 +242,7 @@ theorem logDeriv_canonicalProduct_one_eq_tsum {a : ℕ → ℂ}
     (hm : Summable (fun n : ℕ => 1 / (z - a n) + 1 / a n)) :
     logDeriv (canonicalProduct 1 a) z =
       ∑' n : ℕ, (1 / (z - a n) + 1 / a n) := by
-  let Φ : ℕ → ℂ → ℂ := fun n w => weierstrassFactor 1 (w / a n)
+  let Φ : ℕ → ℂ → ℂ := fun n w => weierstrassFactor' 1 (w / a n)
   have hf : ∀ n, Φ n z ≠ 0 := by
     intro n
     refine weierstrassFactor_ne_zero_of_ne_one 1 ?_
@@ -251,7 +251,7 @@ theorem logDeriv_canonicalProduct_one_eq_tsum {a : ℕ → ℂ}
     exact hz ⟨n, hza.symm⟩
   have hd : ∀ n, DifferentiableOn ℂ (Φ n) (Set.univ : Set ℂ) := by
     intro n
-    exact ((differentiable_weierstrassFactor 1).comp
+    exact ((differentiable_weierstrassFactor' 1).comp
       (differentiable_id.div_const (a n))).differentiableOn
   have hm' : Summable fun n => logDeriv (Φ n) z := by
     refine hm.congr ?_

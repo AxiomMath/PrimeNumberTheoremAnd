@@ -39,7 +39,7 @@ equals the number of indices whose value is exactly `z₀`.
 theorem analyticOrderAt_finset_prod_weierstrassFactor_divisorZeroIndex₀
     (m : ℕ) (f : ℂ → ℂ)
     (s : Finset (divisorZeroIndex₀ f (Set.univ : Set ℂ))) (z₀ : ℂ) :
-    analyticOrderAt (fun z : ℂ => ∏ p ∈ s, weierstrassFactor m (z / divisorZeroIndex₀_val p))
+    analyticOrderAt (fun z : ℂ => ∏ p ∈ s, weierstrassFactor' m (z / divisorZeroIndex₀_val p))
         z₀ = ((s.filter (fun p => divisorZeroIndex₀_val p = z₀)).card : ℕ∞) := by
   classical -- needed
   refine Finset.induction_on s ?base ?step
@@ -48,13 +48,13 @@ theorem analyticOrderAt_finset_prod_weierstrassFactor_divisorZeroIndex₀
     by_cases hEq : divisorZeroIndex₀_val p = z₀
     · have hp0 : divisorZeroIndex₀_val p ≠ 0 := p.property
       have han_fac :
-          AnalyticAt ℂ (fun z : ℂ => weierstrassFactor m (z / divisorZeroIndex₀_val p)) z₀ := by
+          AnalyticAt ℂ (fun z : ℂ => weierstrassFactor' m (z / divisorZeroIndex₀_val p)) z₀ := by
         exact (differentiable_weierstrassFactor_divisorZeroIndex₀ m p).analyticAt z₀
-      have han_rest : AnalyticAt ℂ (fun z : ℂ => ∏ q ∈ s, weierstrassFactor m
+      have han_rest : AnalyticAt ℂ (fun z : ℂ => ∏ q ∈ s, weierstrassFactor' m
           (z / divisorZeroIndex₀_val q)) z₀ := by
         simpa [divisorPartialProduct] using! analyticAt_divisorPartialProduct m f s z₀
-      let fac : ℂ → ℂ := fun z : ℂ => weierstrassFactor m (z / divisorZeroIndex₀_val p)
-      let rest : ℂ → ℂ := fun z : ℂ => ∏ q ∈ s, weierstrassFactor m (z / divisorZeroIndex₀_val q)
+      let fac : ℂ → ℂ := fun z : ℂ => weierstrassFactor' m (z / divisorZeroIndex₀_val p)
+      let rest : ℂ → ℂ := fun z : ℂ => ∏ q ∈ s, weierstrassFactor' m (z / divisorZeroIndex₀_val q)
       have hmul :
           analyticOrderAt (fac * rest) z₀ =
             analyticOrderAt fac z₀ + analyticOrderAt rest z₀ := by
@@ -70,13 +70,13 @@ theorem analyticOrderAt_finset_prod_weierstrassFactor_divisorZeroIndex₀
           (fun q => divisorZeroIndex₀_val q = z₀)).card : ℕ∞) := by
         simpa [rest] using hs
       have hcongr :
-          (fun z : ℂ => ∏ q ∈ insert p s, weierstrassFactor m (z / divisorZeroIndex₀_val q))
+          (fun z : ℂ => ∏ q ∈ insert p s, weierstrassFactor' m (z / divisorZeroIndex₀_val q))
             =ᶠ[𝓝 z₀] (fac * rest) := by
         refine Filter.Eventually.of_forall ?_
         intro z
         simp [fac, rest, Finset.prod_insert, hp, Pi.mul_apply]
       calc
-        analyticOrderAt (fun z : ℂ => ∏ q ∈ insert p s, weierstrassFactor m
+        analyticOrderAt (fun z : ℂ => ∏ q ∈ insert p s, weierstrassFactor' m
             (z / divisorZeroIndex₀_val q)) z₀ = analyticOrderAt (fac * rest) z₀ := by
               simpa using (analyticOrderAt_congr hcongr)
         _ = analyticOrderAt fac z₀ + analyticOrderAt rest z₀ := hmul
@@ -85,12 +85,12 @@ theorem analyticOrderAt_finset_prod_weierstrassFactor_divisorZeroIndex₀
         _ = (((insert p s).filter (fun q => divisorZeroIndex₀_val q = z₀)).card : ℕ∞) := by
               simp [hcard, Nat.add_comm]
     · have han_fac :
-          AnalyticAt ℂ (fun z : ℂ => weierstrassFactor m (z / divisorZeroIndex₀_val p)) z₀ := by
+          AnalyticAt ℂ (fun z : ℂ => weierstrassFactor' m (z / divisorZeroIndex₀_val p)) z₀ := by
         exact (differentiable_weierstrassFactor_divisorZeroIndex₀ m p).analyticAt z₀
-      have hfac0 : analyticOrderAt (fun z : ℂ => weierstrassFactor m
+      have hfac0 : analyticOrderAt (fun z : ℂ => weierstrassFactor' m
           (z / divisorZeroIndex₀_val p)) z₀ = 0 := by
         have hp0 : divisorZeroIndex₀_val p ≠ 0 := p.property
-        have hval : weierstrassFactor m (z₀ / divisorZeroIndex₀_val p) ≠ 0 := by
+        have hval : weierstrassFactor' m (z₀ / divisorZeroIndex₀_val p) ≠ 0 := by
           have : (z₀ / divisorZeroIndex₀_val p) ≠ 1 := by
             intro h1
             have : z₀ = divisorZeroIndex₀_val p := by
@@ -104,23 +104,23 @@ theorem analyticOrderAt_finset_prod_weierstrassFactor_divisorZeroIndex₀
           (Finset.filter (fun q => divisorZeroIndex₀_val q = z₀) (insert p s)).card =
             (Finset.filter (fun q => divisorZeroIndex₀_val q = z₀) s).card := by
         simp [hEq, Finset.filter_insert]
-      have han_rest : AnalyticAt ℂ (fun z : ℂ => ∏ q ∈ s, weierstrassFactor m
+      have han_rest : AnalyticAt ℂ (fun z : ℂ => ∏ q ∈ s, weierstrassFactor' m
           (z / divisorZeroIndex₀_val q)) z₀ := by
         simpa [divisorPartialProduct] using! analyticAt_divisorPartialProduct m f s z₀
-      let fac : ℂ → ℂ := fun z : ℂ => weierstrassFactor m (z / divisorZeroIndex₀_val p)
-      let rest : ℂ → ℂ := fun z : ℂ => ∏ q ∈ s, weierstrassFactor m (z / divisorZeroIndex₀_val q)
+      let fac : ℂ → ℂ := fun z : ℂ => weierstrassFactor' m (z / divisorZeroIndex₀_val p)
+      let rest : ℂ → ℂ := fun z : ℂ => ∏ q ∈ s, weierstrassFactor' m (z / divisorZeroIndex₀_val q)
       have hmul :
           analyticOrderAt (fac * rest) z₀ =
             analyticOrderAt fac z₀ + analyticOrderAt rest z₀ := by
         simpa [fac, rest] using (analyticOrderAt_mul (z₀ := z₀) han_fac han_rest)
       have hcongr :
-          (fun z : ℂ => ∏ q ∈ insert p s, weierstrassFactor m (z / divisorZeroIndex₀_val q))
+          (fun z : ℂ => ∏ q ∈ insert p s, weierstrassFactor' m (z / divisorZeroIndex₀_val q))
             =ᶠ[𝓝 z₀] (fac * rest) := by
         refine Filter.Eventually.of_forall ?_
         intro z
         simp [fac, rest, Finset.prod_insert, hp, Pi.mul_apply]
       calc
-        analyticOrderAt (fun z : ℂ => ∏ q ∈ insert p s, weierstrassFactor m
+        analyticOrderAt (fun z : ℂ => ∏ q ∈ insert p s, weierstrassFactor' m
         (z / divisorZeroIndex₀_val q)) z₀
             = analyticOrderAt (fac * rest) z₀ := by
               simpa using (analyticOrderAt_congr hcongr)
@@ -141,7 +141,7 @@ theorem analyticOrderNatAt_finset_prod_weierstrassFactor_divisorZeroIndex₀
     (m : ℕ) (f : ℂ → ℂ)
     (s : Finset (divisorZeroIndex₀ f (Set.univ : Set ℂ))) (z₀ : ℂ) :
     analyticOrderNatAt
-        (fun z : ℂ => ∏ p ∈ s, weierstrassFactor m (z / divisorZeroIndex₀_val p)) z₀ =
+        (fun z : ℂ => ∏ p ∈ s, weierstrassFactor' m (z / divisorZeroIndex₀_val p)) z₀ =
       (s.filter (fun p => divisorZeroIndex₀_val p = z₀)).card := by
   simpa [analyticOrderNatAt] using
     (congrArg ENat.toNat
@@ -153,7 +153,7 @@ theorem analyticOrderAt_partialProduct_eq_fiberCard_of_subset
     (s : Finset (divisorZeroIndex₀ f (Set.univ : Set ℂ)))
     (hs : divisorZeroIndex₀_fiberFinset (f := f) z₀ ⊆ s) :
     analyticOrderAt
-        (fun z : ℂ => ∏ p ∈ s, weierstrassFactor m (z / divisorZeroIndex₀_val p))
+        (fun z : ℂ => ∏ p ∈ s, weierstrassFactor' m (z / divisorZeroIndex₀_val p))
         z₀ = ((divisorZeroIndex₀_fiberFinset (f := f) z₀).card : ℕ∞) := by
   have h :=
     analyticOrderAt_finset_prod_weierstrassFactor_divisorZeroIndex₀
@@ -179,10 +179,10 @@ theorem exists_analyticAt_eq_pow_smul_of_partialProduct_contains_fiber
     (hs : divisorZeroIndex₀_fiberFinset (f := f) z₀ ⊆ s) :
     ∃ g : ℂ → ℂ,
       AnalyticAt ℂ g z₀ ∧ g z₀ ≠ 0 ∧
-        (fun z : ℂ => ∏ p ∈ s, weierstrassFactor m (z / divisorZeroIndex₀_val p))
+        (fun z : ℂ => ∏ p ∈ s, weierstrassFactor' m (z / divisorZeroIndex₀_val p))
           =ᶠ[𝓝 z₀]
           fun z : ℂ => (z - z₀) ^ (divisorZeroIndex₀_fiberFinset (f := f) z₀).card • g z := by
-  let F : ℂ → ℂ := fun z : ℂ => ∏ p ∈ s, weierstrassFactor m (z / divisorZeroIndex₀_val p)
+  let F : ℂ → ℂ := fun z : ℂ => ∏ p ∈ s, weierstrassFactor' m (z / divisorZeroIndex₀_val p)
   have hF_ana : AnalyticAt ℂ F z₀ := by
     simpa [F, divisorPartialProduct] using! analyticAt_divisorPartialProduct m f s z₀
   have hOrder :

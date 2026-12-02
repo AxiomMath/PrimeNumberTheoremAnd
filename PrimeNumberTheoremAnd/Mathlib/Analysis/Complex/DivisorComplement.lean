@@ -38,7 +38,7 @@ noncomputable def divisorComplementFactor
     (p : divisorZeroIndex₀ f (Set.univ : Set ℂ)) (z : ℂ) : ℂ := by
   classical
   exact if p ∈ divisorZeroIndex₀_fiberFinset (f := f) z₀ then (1 : ℂ)
-    else weierstrassFactor m (z / divisorZeroIndex₀_val p)
+    else weierstrassFactor' m (z / divisorZeroIndex₀_val p)
 
 @[simp]
 theorem divisorComplementFactor_eq_one_of_mem
@@ -55,7 +55,7 @@ theorem divisorComplementFactor_eq_weierstrassFactor_of_not_mem
     (p : divisorZeroIndex₀ f (Set.univ : Set ℂ)) (z : ℂ)
     (hp : p ∉ divisorZeroIndex₀_fiberFinset (f := f) z₀) :
     divisorComplementFactor m f z₀ p z =
-      weierstrassFactor m (z / divisorZeroIndex₀_val p) := by
+      weierstrassFactor' m (z / divisorZeroIndex₀_val p) := by
   classical
   simp [divisorComplementFactor, hp]
 
@@ -64,7 +64,7 @@ lemma divisorComplementFactor_def
     (p : divisorZeroIndex₀ f (Set.univ : Set ℂ)) (z : ℂ) :
     divisorComplementFactor m f z₀ p z =
       if divisorZeroIndex₀_val p = z₀ then (1 : ℂ)
-      else weierstrassFactor m (z / divisorZeroIndex₀_val p) := by
+      else weierstrassFactor' m (z / divisorZeroIndex₀_val p) := by
   classical
   by_cases h : divisorZeroIndex₀_val p = z₀
   · have hp : p ∈ divisorZeroIndex₀_fiberFinset (f := f) z₀ := by
@@ -84,26 +84,26 @@ These finite products are the approximants to the divisor-indexed canonical prod
 /-- Finite partial product of Weierstrass factors indexed by a finset of divisor indices. -/
 noncomputable def divisorPartialProduct (m : ℕ) (f : ℂ → ℂ)
     (s : Finset (divisorZeroIndex₀ f (Set.univ : Set ℂ))) (z : ℂ) : ℂ :=
-  ∏ p ∈ s, weierstrassFactor m (z / divisorZeroIndex₀_val p)
+  ∏ p ∈ s, weierstrassFactor' m (z / divisorZeroIndex₀_val p)
 
 @[simp]
 lemma divisorPartialProduct_def (m : ℕ) (f : ℂ → ℂ)
     (s : Finset (divisorZeroIndex₀ f (Set.univ : Set ℂ))) (z : ℂ) :
-    divisorPartialProduct m f s z = ∏ p ∈ s, weierstrassFactor m (z / divisorZeroIndex₀_val p) :=
+    divisorPartialProduct m f s z = ∏ p ∈ s, weierstrassFactor' m (z / divisorZeroIndex₀_val p) :=
   rfl
 
 theorem differentiable_weierstrassFactor_divisorZeroIndex₀ (m : ℕ) {f : ℂ → ℂ}
     (p : divisorZeroIndex₀ f (Set.univ : Set ℂ)) :
-    Differentiable ℂ (fun z : ℂ => weierstrassFactor m (z / divisorZeroIndex₀_val p)) := by
+    Differentiable ℂ (fun z : ℂ => weierstrassFactor' m (z / divisorZeroIndex₀_val p)) := by
   have hdiv : Differentiable ℂ (fun z : ℂ => z / divisorZeroIndex₀_val p) := by
     simp [div_eq_mul_inv]
-  exact (differentiable_weierstrassFactor m).comp hdiv
+  exact (differentiable_weierstrassFactor' m).comp hdiv
 
 theorem differentiable_divisorPartialProduct (m : ℕ) (f : ℂ → ℂ)
     (s : Finset (divisorZeroIndex₀ f (Set.univ : Set ℂ))) :
     Differentiable ℂ (divisorPartialProduct m f s) := by
   let Φ : divisorZeroIndex₀ f (Set.univ : Set ℂ) → ℂ → ℂ :=
-    fun p z => weierstrassFactor m (z / divisorZeroIndex₀_val p)
+    fun p z => weierstrassFactor' m (z / divisorZeroIndex₀_val p)
   have hΦ : ∀ p ∈ s, Differentiable ℂ (Φ p) := by
     intro p _hp
     exact differentiable_weierstrassFactor_divisorZeroIndex₀ m p
@@ -133,7 +133,7 @@ lemma divisorComplementPartialProduct_def
     (s : Finset (divisorZeroIndex₀ f (Set.univ : Set ℂ))) (z : ℂ) :
     divisorComplementPartialProduct m f z₀ s z =
       ∏ p ∈ s, if divisorZeroIndex₀_val p = z₀ then (1 : ℂ)
-        else weierstrassFactor m (z / divisorZeroIndex₀_val p) := by
+        else weierstrassFactor' m (z / divisorZeroIndex₀_val p) := by
   simp [divisorComplementPartialProduct, divisorComplementFactor,
     mem_divisorZeroIndex₀_fiberFinset]
 
@@ -151,7 +151,7 @@ theorem differentiable_divisorComplementPartialProduct
         simp only [Φ, divisorComplementFactor_eq_one_of_mem m f z₀ p z hpF]
       rw [hΦp]
       exact differentiable_const (1 : ℂ)
-    · have hΦp : Φ p = fun z => weierstrassFactor m (z / divisorZeroIndex₀_val p) := by
+    · have hΦp : Φ p = fun z => weierstrassFactor' m (z / divisorZeroIndex₀_val p) := by
         ext z
         simp only [Φ, divisorComplementFactor_eq_weierstrassFactor_of_not_mem m f z₀ p z hpF]
       rw [hΦp]
@@ -253,7 +253,7 @@ theorem hasProdUniformlyOn_divisorComplementCanonicalProduct_univ
             _ < R * (2 * R)⁻¹ := hlt
             _ = (1 / 2 : ℝ) := hRhalf
         exact le_of_lt hzlt
-      have hE : ‖weierstrassFactor m (z / divisorZeroIndex₀_val p) - 1‖ ≤
+      have hE : ‖weierstrassFactor' m (z / divisorZeroIndex₀_val p) - 1‖ ≤
             4 * ‖z / divisorZeroIndex₀_val p‖ ^ (m + 1) :=
         weierstrassFactor_sub_one_pow_bound (m := m) (z := z / divisorZeroIndex₀_val p) hz_div
       have hz_pow : ‖z / divisorZeroIndex₀_val p‖ ^ (m + 1) ≤
@@ -281,13 +281,13 @@ theorem hasProdUniformlyOn_divisorComplementCanonicalProduct_univ
         (continuousOn_const : ContinuousOn (fun _ : ℂ => (0 : ℂ)) K)
     · have hvalne : divisorZeroIndex₀_val p ≠ z₀ :=
         (not_mem_divisorZeroIndex₀_fiberFinset_iff_val_ne (f := f) z₀ p).1 hpF
-      have hcontE : Continuous (fun z : ℂ => weierstrassFactor m z) :=
-        (differentiable_weierstrassFactor m).continuous
+      have hcontE : Continuous (fun z : ℂ => weierstrassFactor' m z) :=
+        (differentiable_weierstrassFactor' m).continuous
       have hdiv : Continuous fun z : ℂ => z / divisorZeroIndex₀_val p := by
         simpa [div_eq_mul_inv] using! (continuous_id.mul continuous_const)
-      have hcont : Continuous fun z : ℂ => weierstrassFactor m (z / divisorZeroIndex₀_val p) :=
+      have hcont : Continuous fun z : ℂ => weierstrassFactor' m (z / divisorZeroIndex₀_val p) :=
         hcontE.comp hdiv
-      have : ContinuousOn (fun z : ℂ => weierstrassFactor m (z / divisorZeroIndex₀_val p) - 1) K :=
+      have : ContinuousOn (fun z : ℂ => weierstrassFactor' m (z / divisorZeroIndex₀_val p) - 1) K :=
         (hcont.continuousOn.sub continuous_const.continuousOn)
       simpa [g, term, divisorComplementFactor, mem_divisorZeroIndex₀_fiberFinset, hvalne] using this
   have hprod :
@@ -342,7 +342,7 @@ theorem tendstoLocallyUniformlyOn_divisorComplementPartialProduct_univ
         (fun (s : Finset (divisorZeroIndex₀ f (Set.univ : Set ℂ))) (z : ℂ) =>
           ∏ p ∈ s,
             if divisorZeroIndex₀_val p = z₀ then (1 : ℂ)
-            else weierstrassFactor m (z / divisorZeroIndex₀_val p))
+            else weierstrassFactor' m (z / divisorZeroIndex₀_val p))
         (divisorComplementCanonicalProduct m f z₀)
         Filter.atTop
         (Set.univ : Set ℂ) := by
@@ -388,7 +388,7 @@ lemma divisorPartialProduct_eq_fiber_mul_complement_of_subset
     divisorZeroIndex₀_fiberFinset (f := f) z₀
   let P : divisorZeroIndex₀ f (Set.univ : Set ℂ) → Prop := fun p => p ∈ fiber
   let term : divisorZeroIndex₀ f (Set.univ : Set ℂ) → ℂ :=
-    fun p => weierstrassFactor m (z / divisorZeroIndex₀_val p)
+    fun p => weierstrassFactor' m (z / divisorZeroIndex₀_val p)
   have hfilter : s.filter P = fiber := by
     ext p
     constructor
@@ -438,7 +438,7 @@ lemma divisorComplementPartialProduct_ne_zero_on_ball
     by_cases hpF : p ∈ divisorZeroIndex₀_fiberFinset (f := f) z₀
     · simp only [divisorComplementFactor_eq_one_of_mem m f z₀ p z hpF]
       exact one_ne_zero
-    · have hne : weierstrassFactor m (z / divisorZeroIndex₀_val p) ≠ 0 :=
+    · have hne : weierstrassFactor' m (z / divisorZeroIndex₀_val p) ≠ 0 :=
         weierstrassFactor_div_ne_zero_on_ball_of_not_mem_fiberFinset
           (m := m) (f := f) (z₀ := z₀) (ε := ε) hball p hpF z hz
       rw [divisorComplementFactor_eq_weierstrassFactor_of_not_mem m f z₀ p z hpF]

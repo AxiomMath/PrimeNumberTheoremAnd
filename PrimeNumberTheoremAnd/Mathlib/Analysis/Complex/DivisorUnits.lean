@@ -39,11 +39,11 @@ lemma weierstrassFactor_div_ne_zero_on_ball_of_val_ne
     (m : ℕ) {f : ℂ → ℂ} {z₀ : ℂ} {ε : ℝ}
     (hball : Metric.ball z₀ ε ∩ (MeromorphicOn.divisor f (Set.univ : Set ℂ)).support = {z₀})
     (p : divisorZeroIndex₀ f (Set.univ : Set ℂ)) (hp : divisorZeroIndex₀_val p ≠ z₀) :
-    ∀ z ∈ Metric.ball z₀ ε, weierstrassFactor m (z / divisorZeroIndex₀_val p) ≠ 0 := by
+    ∀ z ∈ Metric.ball z₀ ε, weierstrassFactor' m (z / divisorZeroIndex₀_val p) ≠ 0 := by
   intro z hzball h0
   have hz_eq : z = divisorZeroIndex₀_val p := by
     have hdiv1 : z / divisorZeroIndex₀_val p = 1 := by
-      simpa [weierstrassFactor_eq_zero_iff (m := m)] using h0
+      simpa [weierstrassFactor_eq_zero_iff' (m := m)] using h0
     have ha : divisorZeroIndex₀_val p ≠ 0 := divisorZeroIndex₀_val_ne_zero p
     exact (div_eq_one_iff_eq ha).1 hdiv1
   have hz_support : z ∈ (MeromorphicOn.divisor f (Set.univ : Set ℂ)).support := by
@@ -64,7 +64,7 @@ lemma weierstrassFactor_div_ne_zero_on_ball_punctured
     (hball : Metric.ball z₀ ε ∩ (MeromorphicOn.divisor f (Set.univ : Set ℂ)).support = {z₀}) :
     ∀ z ∈ Metric.ball z₀ ε, z ≠ z₀ →
       ∀ p : divisorZeroIndex₀ f (Set.univ : Set ℂ),
-        weierstrassFactor m (z / divisorZeroIndex₀_val p) ≠ 0 := by
+        weierstrassFactor' m (z / divisorZeroIndex₀_val p) ≠ 0 := by
   intro z hz hz0 p
   by_cases hp : divisorZeroIndex₀_val p = z₀
   · have hz1 : z / divisorZeroIndex₀_val p ≠ (1 : ℂ) := by

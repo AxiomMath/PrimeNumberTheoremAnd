@@ -384,7 +384,7 @@ theorem riemannXi_hadamard_factorization_reindex
     {ι : Type*} (e : ι ≃ Complex.Hadamard.divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)) :
     ∃ (P : Polynomial ℂ), P.degree ≤ 1 ∧ ∀ z : ℂ, riemannXi z =
         Complex.exp (Polynomial.eval z P) * z ^ (analyticOrderNatAt riemannXi 0) *
-      (∏' i : ι, Complex.weierstrassFactor 1
+      (∏' i : ι, Complex.weierstrassFactor' 1
         (z / Complex.Hadamard.divisorZeroIndex₀_val (e i))) := by
   simpa using
     (Complex.Hadamard.hadamard_factorization_of_order_reindex
@@ -397,7 +397,7 @@ theorem riemannXi_hadamard_factorization_reindex_no_monomial
     {ι : Type*} (e : ι ≃ Complex.Hadamard.divisorZeroIndex₀ riemannXi (Set.univ : Set ℂ)) :
     ∃ (P : Polynomial ℂ), P.degree ≤ 1 ∧ ∀ z : ℂ, riemannXi z =
         Complex.exp (Polynomial.eval z P) *
-      (∏' i : ι, Complex.weierstrassFactor 1
+      (∏' i : ι, Complex.weierstrassFactor' 1
         (z / Complex.Hadamard.divisorZeroIndex₀_val (e i))) := by
   rcases riemannXi_hadamard_factorization_reindex e with ⟨P, hdeg, hfac⟩
   refine ⟨P, hdeg, ?_⟩
@@ -457,7 +457,7 @@ theorem completedRiemannZeta₀_hadamard_factorization_reindex
     (e : ι ≃ Complex.Hadamard.divisorZeroIndex₀ completedRiemannZeta₀ (Set.univ : Set ℂ)) :
     ∃ (P : Polynomial ℂ), P.degree ≤ 1 ∧ ∀ z : ℂ, completedRiemannZeta₀ z =
         Complex.exp (Polynomial.eval z P) * z ^ (analyticOrderNatAt completedRiemannZeta₀ 0) *
-      (∏' i : ι, Complex.weierstrassFactor 1
+      (∏' i : ι, Complex.weierstrassFactor' 1
         (z / Complex.Hadamard.divisorZeroIndex₀_val (e i))) := by
   simpa using
     (Complex.Hadamard.hadamard_factorization_of_order_reindex
@@ -471,7 +471,7 @@ theorem completedRiemannZeta₀_hadamard_factorization_reindex_no_monomial
     (e : ι ≃ Complex.Hadamard.divisorZeroIndex₀ completedRiemannZeta₀ (Set.univ : Set ℂ)) :
     ∃ (P : Polynomial ℂ), P.degree ≤ 1 ∧ ∀ z : ℂ, completedRiemannZeta₀ z =
         Complex.exp (Polynomial.eval z P) *
-      (∏' i : ι, Complex.weierstrassFactor 1
+      (∏' i : ι, Complex.weierstrassFactor' 1
         (z / Complex.Hadamard.divisorZeroIndex₀_val (e i))) := by
   rcases completedRiemannZeta₀_hadamard_factorization_reindex e with ⟨P, hdeg, hfac⟩
   refine ⟨P, hdeg, ?_⟩

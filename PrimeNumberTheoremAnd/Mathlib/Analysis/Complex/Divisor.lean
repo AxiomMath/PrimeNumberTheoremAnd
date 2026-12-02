@@ -131,23 +131,23 @@ theorem divisorCanonicalProduct_eq_zero_of_exists
     (h_sum : Summable (fun p : divisorZeroIndex₀ f (Set.univ : Set ℂ) =>
       ‖divisorZeroIndex₀_val p‖⁻¹ ^ (m + 1)))
     (h0 : ∃ p : divisorZeroIndex₀ f (Set.univ : Set ℂ),
-      weierstrassFactor m (z / divisorZeroIndex₀_val p) = 0) :
+      weierstrassFactor' m (z / divisorZeroIndex₀_val p) = 0) :
     divisorCanonicalProduct m f (Set.univ : Set ℂ) z = 0 := by
   have hloc :
       HasProdLocallyUniformlyOn
         (fun (p : divisorZeroIndex₀ f (Set.univ : Set ℂ)) (w : ℂ) =>
-          weierstrassFactor m (w / divisorZeroIndex₀_val p))
+          weierstrassFactor' m (w / divisorZeroIndex₀_val p))
         (divisorCanonicalProduct m f (Set.univ : Set ℂ))
         (Set.univ : Set ℂ) :=
     hasProdLocallyUniformlyOn_divisorCanonicalProduct_univ (m := m) (f := f) h_sum
   have hprod :
       HasProd (fun p : divisorZeroIndex₀ f (Set.univ : Set ℂ) =>
-          weierstrassFactor m (z / divisorZeroIndex₀_val p))
+          weierstrassFactor' m (z / divisorZeroIndex₀_val p))
         (divisorCanonicalProduct m f (Set.univ : Set ℂ) z) :=
     hloc.hasProd (by simp : z ∈ (Set.univ : Set ℂ))
   have hzero :
       HasProd (fun p : divisorZeroIndex₀ f (Set.univ : Set ℂ) =>
-          weierstrassFactor m (z / divisorZeroIndex₀_val p))
+          weierstrassFactor' m (z / divisorZeroIndex₀_val p))
         0 := by
     refine hasProd_zero_of_exists_eq_zero (L := (SummationFilter.unconditional
       (divisorZeroIndex₀ f (Set.univ : Set ℂ)))) ?_
@@ -177,7 +177,7 @@ This packages the finite multiplicity calculation for the specific finset corres
 theorem analyticOrderAt_prod_fiberFinset
     (m : ℕ) (f : ℂ → ℂ) (z₀ : ℂ) :
     analyticOrderAt (fun z : ℂ => ∏ p ∈ divisorZeroIndex₀_fiberFinset (f := f) z₀,
-            weierstrassFactor m (z / divisorZeroIndex₀_val p))
+            weierstrassFactor' m (z / divisorZeroIndex₀_val p))
       z₀ = ((divisorZeroIndex₀_fiberFinset (f := f) z₀).card : ℕ∞) := by
   have h :=
     analyticOrderAt_finset_prod_weierstrassFactor_divisorZeroIndex₀
@@ -191,7 +191,7 @@ theorem analyticOrderAt_prod_fiberFinset
 theorem analyticOrderNatAt_prod_fiberFinset
     (m : ℕ) (f : ℂ → ℂ) (z₀ : ℂ) : analyticOrderNatAt (fun z : ℂ =>
           ∏ p ∈ divisorZeroIndex₀_fiberFinset (f := f) z₀,
-            weierstrassFactor m (z / divisorZeroIndex₀_val p)) z₀ =
+            weierstrassFactor' m (z / divisorZeroIndex₀_val p)) z₀ =
       (divisorZeroIndex₀_fiberFinset (f := f) z₀).card := by
   simpa [analyticOrderNatAt] using
     congrArg ENat.toNat (analyticOrderAt_prod_fiberFinset (m := m) (f := f) (z₀ := z₀))
@@ -352,7 +352,7 @@ lemma divisorPartialProduct_ne_zero_on_ball_punctured
     ∀ z ∈ Metric.ball z₀ ε, z ≠ z₀ → divisorPartialProduct m f s z ≠ 0 := by
   intro z hz hz0
   have hfac :
-      ∀ p ∈ s, weierstrassFactor m (z / divisorZeroIndex₀_val p) ≠ 0 := by
+      ∀ p ∈ s, weierstrassFactor' m (z / divisorZeroIndex₀_val p) ≠ 0 := by
     intro p hp
     exact weierstrassFactor_div_ne_zero_on_ball_punctured
       (m := m) (f := f) (z₀ := z₀) (ε := ε) hball z hz hz0 p

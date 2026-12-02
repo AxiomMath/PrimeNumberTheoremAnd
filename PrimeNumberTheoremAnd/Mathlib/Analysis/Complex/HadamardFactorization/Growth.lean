@@ -134,11 +134,11 @@ theorem norm_inv_hadamardDenominator_le_exp_on_cartan_circle
   have hpow_inv_le1 : ‖(u ^ analyticOrderNatAt f 0)⁻¹‖ ≤ 1 :=
     Complex.norm_inv_pow_le_one_of_one_le_norm u (analyticOrderNatAt f 0) (by simpa [hur] using hr1)
   let fac : divisorZeroIndex₀ f (Set.univ : Set ℂ) → ℂ :=
-    fun p => weierstrassFactor m (u / divisorZeroIndex₀_val p)
+    fun p => weierstrassFactor' m (u / divisorZeroIndex₀_val p)
   have hloc :
       HasProdLocallyUniformlyOn
         (fun (p : divisorZeroIndex₀ f (Set.univ : Set ℂ)) (w : ℂ) =>
-          weierstrassFactor m (w / divisorZeroIndex₀_val p))
+          weierstrassFactor' m (w / divisorZeroIndex₀_val p))
         (divisorCanonicalProduct m f (Set.univ : Set ℂ))
         (Set.univ : Set ℂ) :=
     hasProdLocallyUniformlyOn_divisorCanonicalProduct_univ (m := m) (f := f) h_sum
@@ -166,7 +166,7 @@ theorem norm_inv_hadamardDenominator_le_exp_on_cartan_circle
       have hval0 : divisorZeroIndex₀_val p ≠ 0 := divisorZeroIndex₀_val_ne_zero p
       have hmτ : (m : ℝ) ≤ τ := le_trans hmρ (le_of_lt hτ)
       have hnear :
-          ‖(weierstrassFactor m (u / divisorZeroIndex₀_val p))⁻¹‖
+          ‖(weierstrassFactor' m (u / divisorZeroIndex₀_val p))⁻¹‖
             ≤ Real.exp (CartanBound.φ (r / ap p) + (m : ℝ) * (1 + (r / ap p) ^ τ)) := by
         simpa [ap] using
           (norm_inv_weierstrassFactor_le_exp_near (m := m) (τ := τ) (r := r)
@@ -188,7 +188,7 @@ theorem norm_inv_hadamardDenominator_le_exp_on_cartan_circle
           (by nlinarith [hlarge])
       have hτ_le : τ ≤ (m + 1 : ℝ) := le_of_lt hτ_lt
       have hfar :
-          ‖(weierstrassFactor m (u / divisorZeroIndex₀_val p))⁻¹‖ ≤
+          ‖(weierstrassFactor' m (u / divisorZeroIndex₀_val p))⁻¹‖ ≤
             Real.exp ((2 : ℝ) * (r / ap p) ^ τ) := by
         simpa [ap] using
           (norm_inv_weierstrassFactor_le_exp_far (m := m) (τ := τ) (r := r)
